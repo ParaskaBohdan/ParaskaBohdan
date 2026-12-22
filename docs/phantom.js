@@ -29,7 +29,40 @@
     "cta.title": "Пишіть <em>мені</em>", "cta.email": "Пошта", "cta.location": "Локація", "cta.languages": "Мови",
     "cta.location.v": "Львів, Україна · віддалено або гібрид", "cta.languages.v": "Українська (рідна) · Англійська (B2)",
     "cta.button": "Надіслати листа", "menu.open": "Меню", "menu.close": "Закрити",
-    "nav.home": "Початок"
+    "nav.home": "Початок",
+    "case.food.lead": "Odoo 17 для виробника напівфабрикатів.",
+    "case.food.1": "Прийом сировини з вагами",
+    "case.food.2": "Рекурсивні рецептури",
+    "case.food.3": "Партії з термінами придатності та FEFO",
+    "case.food.4": "Кіоск-екрани для цеху й відвантаження",
+    "case.food.5": "Тара й собівартість одиниці",
+    "case.food.6": "Рахунки у KROS",
+    "case.food.7": "B2B-портал для клієнтів",
+    "case.tasks.lead": "Таск-менеджер команди всередині Odoo.",
+    "case.tasks.1": "Дошки, що тягаються як у Trello навіть на телефоні",
+    "case.tasks.2": "«Мій день»",
+    "case.tasks.3": "Підзадачі й шаблони",
+    "case.tasks.4": "Дедлайни з ескалацією",
+    "case.tasks.5": "Звіти по завантаженості",
+    "case.tasks.6": "Задачі, що створюються самі з податкових строків",
+    "case.tasks.note": "Кожен екран перевіряють UI-тести у справжньому браузері.",
+    "case.warehouse.lead": "Odoo для магазинів і закладів.",
+    "case.warehouse.1": "Складські документи з партіями й серійними номерами",
+    "case.warehouse.2": "Заборона продажу в мінус",
+    "case.warehouse.3": "Видаткові накладні й інвентаризації",
+    "case.warehouse.4": "ПРРО та акциз",
+    "case.warehouse.5": "POS, що працює з телефона",
+    "case.warehouse.note": "Я провідний контриб’ютор цього стеку модулів.",
+    "work.4.t": "Chedryk_Landing",
+    "case.chedryk.lead": "Сайт для монтажника сонячних станцій та акумуляторів.",
+    "case.chedryk.1": "Анімації прокрутки",
+    "case.chedryk.2": "Дві теми",
+    "case.chedryk.3": "Калькулятор окупності",
+    "case.chedryk.4": "Заявки йдуть у Telegram через API на PHP",
+    "case.chedryk.5": "CI/CD на GitHub Actions",
+    "case.code": "Код на GitHub",
+    "case.all": "Усі роботи",
+    "cv.get": "Резюме PDF"
   };
 
   var root = document.documentElement;
@@ -40,8 +73,11 @@
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
   var ORDER = ["home", "about", "services", "stack", "work", "contact"];
+  var CASES = ["work-food", "work-tasks", "work-warehouse", "work-chedryk"];
+  var ALL = ORDER.slice(0, 5).concat(CASES, "contact");     // the order the side arrows walk through
+  function part(id) { return CASES.indexOf(id) < 0 ? id : "work"; }
   var scenes = {};
-  ORDER.forEach(function (id) { scenes[id] = document.getElementById(id); });
+  ALL.forEach(function (id) { scenes[id] = document.getElementById(id); });
 
   /* ------------------------------------------------------------------ *
    *  Lettering: every letter gets its own lean, size and paper scrap
@@ -93,6 +129,7 @@
   function setLang(l) {
     root.lang = l;
     nodes.forEach(function (n) { var t = word(n.dataset.i18n); if (t) n.innerHTML = t; });
+    $$("[data-cv]").forEach(function (a) { a.setAttribute("href", "cv/Bohdan-Paraska-CV-" + l + ".pdf"); });
     langBtn.textContent = l === "uk" ? "EN" : "UA";
     save("pt-lang", l);
     dressMenu(); layoutMenu(); layout();
@@ -282,6 +319,21 @@
         punch(function () { spikes(x, y, e * (r + G * 1.6), 15, 0.7, 0.1 + e * 0.4, 0.14, "#000"); });
       }
     },
+    /* one job: tiles flip over in a wave from the finger, and fall away in a wave from the middle */
+    job: {
+      tiles: function (o, f) {
+        var s = W < 760 ? W / 4 : W / 8, nx = Math.ceil(W / s) + 1, ny = Math.ceil(H / s) + 1;
+        for (var y = 0; y < ny; y++) for (var x = 0; x < nx; x++) {
+          var px = (x + 0.5) * s - s * 0.25, py = (y + 0.5) * s - s * 0.25;
+          var d = Math.sqrt((px - o.x) * (px - o.x) + (py - o.y) * (py - o.y)) / G, e = f(Math.min(1, d));
+          if (e <= 0) continue;
+          var r = (1 - e) * 1.5, h = s * 0.5 * Math.min(1, e) * (Math.abs(Math.cos(r)) + Math.abs(Math.sin(r)) * 0.4) + 0.8 * e, c = Math.cos(r) * h, q = Math.sin(r) * h;
+          poly([px - c + q, py - q - c, px + c + q, py + q - c, px + c - q, py + q + c, px - c - q, py - q + c], (x + y) % 2 ? K : (x * 3 + y) % 5 ? R : D);
+        }
+      },
+      come: function (t, o) { this.tiles(o, function (d) { return out3(seg(t, d * 0.55, d * 0.55 + 0.45)); }); },
+      go: function (t) { this.tiles({ x: W / 2, y: H / 2 }, function (d) { return 1 - in3(seg(t, d * 0.6, d * 0.6 + 0.4)); }); }
+    },
     /* contact: a sheet is thrown up from the floor and ripped in half */
     contact: {
       come: function (t) {
@@ -346,16 +398,62 @@
   }
 
   /* ------------------------------------------------------------------ *
+   *  Sound: made on the spot from noise and simple waves, no audio files. Off until asked for.
+   * ------------------------------------------------------------------ */
+  var ac = null, bus = null, hiss = null, soundOn = load("pt-sound") === "on", soundBtn = $("#pt-sound");
+  function bench(ctx) {                                     // a limiter keeps stacked hits from clipping
+    var g = ctx.createGain(), l = ctx.createDynamicsCompressor(); g.gain.value = 0.5;
+    l.threshold.value = -14; l.ratio.value = 12; l.attack.value = 0.002; g.connect(l); l.connect(ctx.destination);
+    var n = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), d = n.getChannelData(0), s = 7;
+    for (var i = 0; i < d.length; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823 - 1; }
+    hiss = n; bus = g;
+  }
+  function tone(at, type, f0, f1, len, vol) {
+    var o = ac.createOscillator(), g = ac.createGain(); o.type = type;
+    o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f1, at + len);
+    g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.0008, at + len);
+    o.connect(g); g.connect(bus); o.start(at); o.stop(at + len + 0.02);
+  }
+  function rush(at, f0, f1, len, vol, q) {                  // filtered noise: air moving, paper tearing
+    var s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = hiss; b.type = "bandpass"; b.Q.value = q || 0.9;
+    b.frequency.setValueAtTime(f0, at); b.frequency.exponentialRampToValueAtTime(f1, at + len);
+    g.gain.setValueAtTime(0.0008, at); g.gain.exponentialRampToValueAtTime(vol, at + len * 0.55); g.gain.exponentialRampToValueAtTime(0.0008, at + len);
+    s.connect(b); b.connect(g); g.connect(bus); s.start(at, 0, len + 0.05);
+  }
+  function slam(at, f) { tone(at, "sine", f, 38, 0.24, 1); tone(at, "square", f * 2.02, f * 0.7, 0.05, 0.16); rush(at - 0.01, 1800, 500, 0.09, 0.5); }
+  var NOISES = {
+    tick: function (t) { tone(t, "square", 1250, 720, 0.04, 0.42); rush(t, 5200, 3000, 0.03, 0.6); },
+    open: function (t) { rush(t, 260, 3600, 0.26, 0.7); slam(t + 0.27, 130); },
+    close: function (t) { rush(t, 3400, 240, 0.26, 1.3); },
+    pick: function (t) { tone(t, "sawtooth", 392, 388, 0.09, 0.4); tone(t + 0.045, "sawtooth", 587, 580, 0.12, 0.4); },
+    cut: function (t, n) {
+      rush(t, 320 + n * 60, 4200 - n * 160, 0.3, 0.8, 0.7); slam(t + 0.29, 150 - n * 7);
+      rush(t + 0.56, 3000, 300, 0.3, 0.45);
+    }
+  };
+  function sfx(kind, n) {
+    if (!soundOn) return;
+    try {
+      if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); bench(ac); }
+      if (ac.state === "suspended") ac.resume();
+      NOISES[kind](ac.currentTime + 0.012, n || 0);
+    } catch (e) {}
+  }
+  function setSound(on) { soundOn = on; soundBtn.setAttribute("aria-pressed", on ? "true" : "false"); save("pt-sound", on ? "on" : "off"); }
+  soundBtn.addEventListener("click", function () { setSound(!soundOn); sfx("pick"); });
+  setSound(soundOn);
+
+  /* ------------------------------------------------------------------ *
    *  The name that lands on top of a cut
    * ------------------------------------------------------------------ */
   var nameEl = $("#pt-cutname");
   function showName(id) {
-    var key = id === "home" ? null : "nav." + id, text = key ? word(key) : "Bohdan";
+    var key = id === "home" ? null : part(id) === id ? "nav." + id : $("h2", scenes[id]).dataset.i18n, text = key ? word(key) : "Bohdan";
     nameEl.textContent = ""; nameEl.className = "pt-cutname is-on"; nameEl.dataset.cut = id;
-    if (key) nameEl.insertAdjacentHTML("beforeend", '<svg class="pt-art" viewBox="0 0 400 400"><use href="#art-' + id + '"/></svg>');
+    if (key) nameEl.insertAdjacentHTML("beforeend", '<svg class="pt-art" viewBox="0 0 400 400"><use href="#art-' + id.replace("work-", "") + '"/></svg>');
     var box = document.createElement("div"); box.className = "pt-cutname__box"; nameEl.appendChild(box);
     linesOf(text, W < 760 ? 7 : 11).forEach(function (l, i) {
-      var s = document.createElement("span"); box.appendChild(s); letters(s, l, i * 3 + ORDER.indexOf(id));
+      var s = document.createElement("span"); box.appendChild(s); letters(s, l, i * 3 + ALL.indexOf(id));
       fit(s, W * (W < 760 ? 0.95 : 0.76), Math.min(H * 0.34, 300));
     });
   }
@@ -387,11 +485,11 @@
     parts.forEach(function (p) { io.observe(p); });
   }
   function put(id, y) {
-    ORDER.forEach(function (k) { scenes[k].hidden = k !== id; });
+    ALL.forEach(function (k) { scenes[k].hidden = k !== id; });
     here = id; root.dataset.scene = id;
     layout();
     window.scrollTo(0, y || 0);
-    $$(".pt-nav__item").forEach(function (a) { a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + id); });
+    $$(".pt-nav__item").forEach(function (a) { a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + part(id)); });
   }
   function focusScene() { var h = $("h1, h2", scenes[here]); if (h) h.focus({ preventScroll: true }); }
 
@@ -406,7 +504,7 @@
     finish();
     scrolls[here] = window.scrollY;
     if (still.matches || !here) { hideMenu(); put(id, y); enter(id, true); if (o !== null) focusScene(); return; }
-    var cut = CUTS[id], swapped = false;
+    var cut = CUTS[id] || CUTS.job, swapped = false;
     stageCanvas(); cv.classList.remove("is-under"); cv.classList.add("is-on");
     o = o || { x: W / 2, y: H / 2 };
     function swap() {
@@ -414,7 +512,7 @@
       hideMenu(); put(id, y); scenes[id].classList.remove("is-in"); $$("[data-in]", scenes[id]).forEach(function (p) { p.classList.remove("is-in"); });
     }
     busy = function () { swap(); clean(); enter(id, true); focusScene(); };
-    showName(id);
+    showName(id); sfx("cut", ALL.indexOf(id));
     run(330, function (t) { cut.come(t, o); }, function () {
       swap();
       run(230, function (t) { cut.go(0, o); slivers(t); }, function () {   // the held pose
@@ -439,7 +537,7 @@
   function select(n) {
     n = (n + items.length) % items.length;
     if (n === sel) return;
-    var from = sel; sel = n;
+    var from = sel; sel = n; if (from >= 0) sfx("tick");
     items.forEach(function (a, i) { a.parentNode.classList.toggle("is-sel", i === n); });
     arts.forEach(function (s, i) { s.classList.toggle("is-on", i === n); s.classList.toggle("is-gone", i === from); });
     menu.dataset.sel = n;
@@ -464,8 +562,9 @@
     finish(); menuOpen = true; sel = -1;
     menu.classList.remove("is-leaving"); menu.classList.add("is-open"); stage.inert = true; root.classList.add("pt-lock");
     openBtn.setAttribute("aria-expanded", "true");
-    select(Math.max(0, ORDER.indexOf(here) - 1));
+    select(Math.max(0, ORDER.indexOf(part(here)) - 1));
     items[sel].focus({ preventScroll: true });
+    sfx("open");
     if (still.matches) { menu.classList.add("is-set"); return; }
     stageCanvas(); cv.classList.add("is-on", "is-under");
     busy = function () { menu.classList.add("is-set"); clean(); };
@@ -473,7 +572,7 @@
   }
   function closeMenu() {
     if (!menuOpen) return;
-    finish(); menuOpen = false;
+    finish(); menuOpen = false; sfx("close");
     if (still.matches) { hideMenu(); openBtn.focus({ preventScroll: true }); return; }
     stageCanvas(); cv.classList.add("is-on", "is-under");
     menu.classList.remove("is-set"); menu.classList.add("is-leaving"); stage.inert = false;
@@ -555,6 +654,9 @@
   });
   list.addEventListener("pointercancel", function () { sliding = false; });
 
+  document.addEventListener("focusin", function (e) {
+    var p = e.target.closest && e.target.closest("[data-in]"); if (p) p.classList.add("is-in");
+  });
   document.addEventListener("keydown", function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (menuOpen) {
@@ -570,8 +672,8 @@
     }
     if (e.key === "Escape" || e.key === "m" || e.key === "M" || e.key === "ь" || e.key === "Ь") { e.preventDefault(); openBtn.click(); }
     else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-      var i = ORDER.indexOf(here) + (e.key === "ArrowRight" ? 1 : -1);
-      if (ORDER[i]) { touchAt = null; visit(ORDER[i]); }
+      var i = ALL.indexOf(here) + (e.key === "ArrowRight" ? 1 : -1);
+      if (ALL[i]) { touchAt = null; visit(ALL[i]); }
     }
   });
 
