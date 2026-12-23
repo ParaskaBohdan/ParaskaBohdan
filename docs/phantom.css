@@ -129,6 +129,15 @@ html:not(.pt-js) .pt-menubtn { display: none; }
 .pt-scene--about::before { inset: -10% -20%; background: var(--red); clip-path: polygon(0 62%, 100% 4%, 100% 58%, 0 104%); }
 .pt-scene--about::after { inset: -10% -20%; background-image: radial-gradient(circle, var(--red-deep) 3px, transparent 3.5px); background-size: 14px 14px; clip-path: polygon(50% 33%, 100% 4%, 100% 58%, 50% 81%); }
 .pt-scene--about .pt-callout { margin-left: auto; }
+.pt-portrait { --deal: pt-deal-left; }                      /* the text box lies over his shoulder */
+.pt-portrait img { display: block; width: 100%; height: auto; }
+@media (min-width: 981px) {
+  .pt-about { display: grid; grid-template-columns: 330px minmax(0, 1fr); align-items: center; }
+  .pt-about .pt-portrait { width: 440px; margin-left: -44px; }
+}
+@media (max-width: 980px) {
+  .pt-about .pt-portrait { width: min(82%, 380px); margin: 0 0 -34px auto; }
+}
 
 /* ---------- Services: black cards on red ---------- */
 .pt-scene--services { --ground: var(--red); --on-ground: var(--on-red); --no: var(--k); --no-ink: var(--p); --next: var(--k); --next-ink: var(--p); }

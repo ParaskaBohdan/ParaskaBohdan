@@ -130,6 +130,7 @@
     root.lang = l;
     nodes.forEach(function (n) { var t = word(n.dataset.i18n); if (t) n.innerHTML = t; });
     $$("[data-cv]").forEach(function (a) { a.setAttribute("href", "cv/Bohdan-Paraska-CV-" + l + ".pdf"); });
+    $$("[data-alt-uk]").forEach(function (n) { n.dataset.altEn = n.dataset.altEn || n.alt; n.alt = l === "uk" ? n.dataset.altUk : n.dataset.altEn; });
     langBtn.textContent = l === "uk" ? "EN" : "UA";
     save("pt-lang", l);
     dressMenu(); layoutMenu(); layout();
